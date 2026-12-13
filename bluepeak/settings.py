@@ -230,6 +230,21 @@ DEFAULT_FROM_EMAIL = os.getenv(
 
 
 # ---------------------------------------------------------------------------
+# EmailJS (server-side) - works without a verified domain
+# ---------------------------------------------------------------------------
+
+EMAILJS_SERVICE_ID = os.getenv("EMAILJS_SERVICE_ID", "")
+EMAILJS_TEMPLATE_ID = os.getenv("EMAILJS_TEMPLATE_ID", "")
+EMAILJS_PUBLIC_KEY = os.getenv("EMAILJS_PUBLIC_KEY", "")
+EMAILJS_PRIVATE_KEY = os.getenv("EMAILJS_PRIVATE_KEY", "")
+
+# Used automatically when the EmailJS service + template + keys are all set.
+EMAILJS_ENABLED = all(
+    (EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY)
+)
+
+
+# ---------------------------------------------------------------------------
 # SMS Configuration
 # ---------------------------------------------------------------------------
 

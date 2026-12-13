@@ -11,6 +11,7 @@ import logging
 import re
 import secrets
 import time
+from datetime import timedelta
 
 import requests
 
@@ -19,6 +20,7 @@ from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
+from django.utils import timezone
 
 from .netutils import client_ip
 
@@ -146,10 +148,48 @@ def _sms_can_deliver():
 
 # ---------- Email delivery ----------
 
+def _send_email_emailjs(to, code):
+    """Send through EmailJS's REST API (called from the server, never the browser)."""
+    response = requests.post(
+        "https://api.emailjs.com/api/v1.0/email/send",
+        json={
+            "service_id": settings.EMAILJS_SERVICE_ID,
+            "template_id": settings.EMAILJS_TEMPLATE_ID,
+            "user_id": settings.EMAILJS_PUBLIC_KEY,
+            "accessToken": settings.EMAILJS_PRIVATE_KEY,
+            "template_params": {
+                # names used by the EmailJS "One-Time Password" template
+                "email": to,
+                "passcode": code,
+                "time": timezone.localtime(
+                    timezone.now()
+                    + timedelta(seconds=settings.OTP_TTL_SECONDS)
+                ).strftime("%I:%M %p"),
+                # extra names, in case you edit the template
+                "to_email": to,
+                "otp_code": code,
+                "minutes": settings.OTP_TTL_SECONDS // 60,
+                "company": "BluePeak Infra & Constructions",
+            },
+        },
+        timeout=10,
+    )
+
+    if response.status_code >= 400:
+        logger.error(
+            "EmailJS failed %s: %s", response.status_code, response.text[:300]
+        )
+        raise RuntimeError("EmailJS error")
+
+
 def _send_email(to, code):
     minutes = settings.OTP_TTL_SECONDS // 60
 
-    if "resend" in settings.EMAIL_BACKEND:
+    if settings.EMAILJS_ENABLED:
+        _send_email_emailjs(to, code)
+        return
+
+    if "resend" in settings.EMAIL_BACKEND:  # only when EmailJS is not used
 
         if not settings.RESEND_API_KEY:
             raise ImproperlyConfigured(

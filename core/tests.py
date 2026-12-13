@@ -264,3 +264,28 @@ class RenderDeploymentTests(TestCase):
             for i in range(22)
         ]
         self.assertIn(429, statuses)  # spoofed headers do not dodge the per-IP limit
+
+
+class EmailJSTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(
+        DEBUG=False, EMAILJS_ENABLED=True, EMAILJS_SERVICE_ID="s", EMAILJS_TEMPLATE_ID="t",
+        EMAILJS_PUBLIC_KEY="pub", EMAILJS_PRIVATE_KEY="priv",
+    )
+    def test_email_otp_goes_through_emailjs(self):
+        from unittest.mock import patch
+
+        with patch("core.otp.requests.post") as post:
+            post.return_value.status_code = 200
+            r = self.client.post(
+                reverse("otp_send"),
+                json.dumps({"channel": "email", "target": "a@b.com"}),
+                content_type="application/json",
+            )
+        self.assertEqual(r.status_code, 200, r.content)
+        sent = post.call_args.kwargs["json"]
+        self.assertEqual(sent["template_params"]["to_email"], "a@b.com")
+        self.assertEqual(len(sent["template_params"]["otp_code"]), 6)
+        self.assertEqual(sent["accessToken"], "priv")
