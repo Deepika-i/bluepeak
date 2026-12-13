@@ -1,6 +1,8 @@
+
 """Django settings for the BluePeak Infra & Constructions website.
 
-Works locally (SQLite, console email/SMS) and on Render (PostgreSQL, WhiteNoise).
+Works locally (SQLite, console email/SMS) and on Render
+(PostgreSQL, WhiteNoise, Resend Email API).
 """
 
 import os
@@ -77,6 +79,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "chatbot",
+    "anymail",
 ]
 
 
@@ -209,22 +212,21 @@ GEMINI_API_BASE = os.getenv(
 
 
 # ---------------------------------------------------------------------------
-# Gmail SMTP - OTP Email Configuration
+# Resend Email API - OTP Email Configuration
 # ---------------------------------------------------------------------------
 
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 
-EMAIL_BACKEND = os.getenv(
-    "EMAIL_BACKEND",
-    "django.core.mail.backends.smtp.EmailBackend"
+ANYMAIL = {
+    "RESEND_API_KEY": RESEND_API_KEY,
+}
+
+EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "onboarding@resend.dev"
 )
-
-EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
 # ---------------------------------------------------------------------------
