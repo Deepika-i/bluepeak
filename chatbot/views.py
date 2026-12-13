@@ -3,6 +3,8 @@ from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
+from core.netutils import client_ip
+
 from .gemini import ask_gemini, GeminiError
 from .knowledge import _company
 
@@ -32,8 +34,8 @@ def _fallback_message():
 
 
 def _client_ip(request):
-    # Behind a reverse proxy, configure it so REMOTE_ADDR is the real client IP.
-    return request.META.get("REMOTE_ADDR", "unknown")
+    # On Render the real visitor IP comes from X-Forwarded-For (see core/netutils.py).
+    return client_ip(request)
 
 
 def _rate_limited(ip):

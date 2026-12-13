@@ -41,7 +41,10 @@ def _extract_text(response):
 def ask_gemini(history, message):
     """history: list of {"role": "user" | "assistant", "content": str}"""
     if not settings.GEMINI_API_KEY:
-        logger.error("Gemini: GEMINI_API_KEY is empty - check your .env file")
+        logger.error(
+            "Gemini: GEMINI_API_KEY is empty - on Render add it in the "
+            "Environment tab (the .env file is not deployed)"
+        )
         raise GeminiError("not_configured")
 
     contents = [

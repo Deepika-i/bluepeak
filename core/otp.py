@@ -20,6 +20,8 @@ from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 
+from .netutils import client_ip
+
 
 logger = logging.getLogger(__name__)
 
@@ -121,10 +123,49 @@ def _echo_allowed(channel):
     return settings.SMS_BACKEND == "console"
 
 
+def _sms_can_deliver():
+    """True only when a phone OTP can really reach (or be shown to) the user.
+
+    The "console" SMS backend just prints the code in the server log. On a
+    live site nobody sees that, so we must not tell the visitor "OTP sent".
+    """
+    backend = settings.SMS_BACKEND
+
+    if backend == "twilio":
+        return bool(
+            settings.TWILIO_ACCOUNT_SID
+            and settings.TWILIO_AUTH_TOKEN
+            and settings.TWILIO_FROM_NUMBER
+        )
+
+    if backend == "console":
+        return _echo_allowed("phone")
+
+    return False
+
+
 # ---------- Email delivery ----------
 
 def _send_email(to, code):
     minutes = settings.OTP_TTL_SECONDS // 60
+
+    if "resend" in settings.EMAIL_BACKEND:
+
+        if not settings.RESEND_API_KEY:
+            raise ImproperlyConfigured(
+                "RESEND_API_KEY is empty - add it in the Render Environment tab"
+            )
+
+        if settings.DEFAULT_FROM_EMAIL.lower().endswith("@resend.dev"):
+            # Resend only lets this test sender deliver to your own Resend
+            # login email. Every other visitor gets a 403 until a domain is
+            # verified in Resend.
+            logger.warning(
+                "DEFAULT_FROM_EMAIL is %s: Resend delivers it ONLY to the "
+                "email address of your Resend account. Verify a domain in "
+                "Resend and set DEFAULT_FROM_EMAIL to an address on it.",
+                settings.DEFAULT_FROM_EMAIL,
+            )
 
     send_mail(
         subject="Your BluePeak verification code",
@@ -213,6 +254,19 @@ def send_otp(request, channel, raw_target):
             else "Enter a valid email address."
         )
 
+    if channel == "phone" and not _sms_can_deliver():
+        logger.error(
+            "Phone OTP requested but SMS_BACKEND=%r cannot deliver messages. "
+            "Set SMS_BACKEND=twilio with the TWILIO_* values, or use email.",
+            settings.SMS_BACKEND,
+        )
+
+        raise OTPError(
+            "SMS verification isn't available right now. "
+            "Please choose Email to verify.",
+            503
+        )
+
     now = time.time()
 
     state = request.session.get(SESSION_KEY) or {}
@@ -234,7 +288,7 @@ def send_otp(request, channel, raw_target):
                 wait
             )
 
-    ip = request.META.get("REMOTE_ADDR", "unknown")
+    ip = client_ip(request)
 
     target_key = hashlib.sha1(
         f"{channel}:{target}".encode()

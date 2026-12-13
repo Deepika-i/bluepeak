@@ -71,3 +71,19 @@ class ChatbotApiTests(TestCase):
         r = self.post({"message": "Hi"})
         self.assertEqual(r.status_code, 503)
         self.assertIn("contact us", r.json()["error"])
+
+
+class ChatbotProxyTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(USE_X_FORWARDED_FOR=True)
+    @patch("chatbot.views.ask_gemini", return_value="ok")
+    def test_rate_limit_is_per_visitor_behind_the_proxy(self, _):
+        url = reverse("chatbot_message")
+        for i in range(15):  # 15 visitors, one message each, same proxy address
+            r = self.client.post(
+                url, json.dumps({"message": "Hi"}), content_type="application/json",
+                REMOTE_ADDR="10.0.0.1", HTTP_X_FORWARDED_FOR=f"198.51.100.{i}",
+            )
+            self.assertEqual(r.status_code, 200)

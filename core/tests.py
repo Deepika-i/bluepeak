@@ -206,3 +206,61 @@ class PagesTests(TestCase):
 
     def test_projects_filter_data_present(self):
         self.assertContains(self.client.get(reverse("projects")), "project-card")
+
+
+class RenderDeploymentTests(TestCase):
+    """Behaviour on the live (Render) site: DEBUG off, behind a proxy."""
+
+    def setUp(self):
+        cache.clear()
+
+    def send(self, channel, target, **extra):
+        return self.client.post(
+            reverse("otp_send"),
+            json.dumps({"channel": channel, "target": target}),
+            content_type="application/json",
+            **extra,
+        )
+
+    @override_settings(DEBUG=False, SMS_BACKEND="console")
+    def test_phone_otp_is_not_faked_when_sms_cannot_be_delivered(self):
+        r = self.send("phone", "9876543210")
+        self.assertEqual(r.status_code, 503)
+        self.assertFalse(r.json()["ok"])
+        self.assertIn("Email", r.json()["error"])
+
+    @override_settings(
+        DEBUG=False, SMS_BACKEND="twilio",
+        TWILIO_ACCOUNT_SID="AC1", TWILIO_AUTH_TOKEN="t", TWILIO_FROM_NUMBER="+10000000000",
+    )
+    def test_phone_otp_allowed_when_twilio_is_configured(self):
+        from unittest.mock import patch
+
+        with patch("core.otp.requests.post") as post:
+            post.return_value.status_code = 201
+            r = self.send("phone", "9876543210")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertIsNone(r.json()["dev_otp"])
+
+    @override_settings(DEBUG=False, EMAIL_BACKEND=LOCMEM, USE_X_FORWARDED_FOR=True)
+    def test_each_visitor_gets_their_own_ip_limit_behind_the_proxy(self):
+        # 25 different visitors share the proxy's REMOTE_ADDR but have their own forwarded IP.
+        statuses = [
+            self.send(
+                "email", f"user{i}@example.com",
+                REMOTE_ADDR="10.0.0.1", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}, 10.0.0.1",
+            ).status_code
+            for i in range(25)
+        ]
+        self.assertEqual(set(statuses), {200})
+
+    @override_settings(DEBUG=False, EMAIL_BACKEND=LOCMEM, USE_X_FORWARDED_FOR=False)
+    def test_forwarded_header_ignored_when_not_behind_a_proxy(self):
+        statuses = [
+            self.send(
+                "email", f"user{i}@example.com",
+                REMOTE_ADDR="10.0.0.1", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}",
+            ).status_code
+            for i in range(22)
+        ]
+        self.assertIn(429, statuses)  # spoofed headers do not dodge the per-IP limit

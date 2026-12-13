@@ -254,3 +254,15 @@ OTP_MAX_SENDS_PER_IP = 20
 OTP_VERIFIED_SECONDS = 1800
 
 OTP_DEV_ECHO = _env_bool("OTP_DEV_ECHO", DEBUG)
+
+
+# ---------------------------------------------------------------------------
+# Proxy / client IP
+# ---------------------------------------------------------------------------
+
+# Render always sets RENDER=true. Behind its proxy the real visitor IP is in
+# X-Forwarded-For; without this, every visitor shares one IP for rate limits.
+USE_X_FORWARDED_FOR = _env_bool(
+    "USE_X_FORWARDED_FOR",
+    bool(os.getenv("RENDER"))
+)
