@@ -1,0 +1,16 @@
+{# Shared project-type + location selects. Expects: prefix #}
+<div class="field">
+  <label for="{{ prefix }}_project_type">Project Type</label>
+  <div class="select-wrap"><select id="{{ prefix }}_project_type" name="project_type" required>
+    <option value="" selected disabled>Select type</option>
+    {% for value, label in project_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select></div>
+  <small class="err" data-err="project_type"></small>
+</div>
+<div class="field">
+  <label for="{{ prefix }}_location">Location</label>
+  <div class="select-wrap"><select id="{{ prefix }}_location" name="location">
+    {% for value, label in locations %}<option value="{{ value }}"{% if value == 'Chennai' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></div>
+  <small class="err" data-err="location"></small>
+</div>

@@ -1,0 +1,9 @@
+Django>=6.1,<6.2
+requests>=2.32
+python-dotenv>=1.0
+gunicorn>=22.0
+whitenoise>=6.7
+dj-database-url>=2.2
+psycopg2-binary>=2.9
+pillow>=10.0
+django-anymail[brevo]>=12.0

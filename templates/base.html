@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}BluePeak Infra &amp; Constructions{% endblock %}</title>
+
+    <meta name="description" content="BluePeak Infra &amp; Constructions – premium construction materials with guaranteed quality checks, price protection and 24/7 project tracking.">
+
+    <link rel="icon" href="{% static 'images/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+
+<body class="page-{{ active|default:'home' }}">
+
+    <!-- HEADER -->
+    <header class="site-header" id="top">
+        <div class="header-inner">
+
+            <a href="{% url 'home' %}" class="logo" aria-label="BluePeak Infra &amp; Constructions – Home">
+                <img src="{% static 'images/logo.png' %}" alt="BluePeak Infra &amp; Constructions logo">
+            </a>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+                <ul>
+                    <li><a href="{% url 'home' %}" class="{% if active == 'home' %}active{% endif %}">Home</a></li>
+                    <li><a href="{% url 'services' %}" class="{% if active == 'services' %}active{% endif %}">Services</a></li>
+                    <li><a href="{% url 'projects' %}" class="{% if active == 'projects' %}active{% endif %}">Projects</a></li>
+                    <li><a href="{% url 'about' %}" class="{% if active == 'about' %}active{% endif %}">About</a></li>
+                    <li><a href="{% url 'contact' %}" class="{% if active == 'contact' %}active{% endif %}">Contact</a></li>
+                </ul>
+
+                <a href="{% url 'contact' %}#send-message" class="btn-pill header-cta">
+                    <span class="btn-pill__label">Free Consultation</span>
+                    <span class="btn-pill__arrow">&rsaquo;</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block cta %}{% endblock %}
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <img src="{% static 'images/logo.png' %}" alt="BluePeak Infra &amp; Constructions" class="footer-logo">
+                <p>Premium construction materials with guaranteed quality, price protection, and 24/7 support for your projects.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    <li><a href="{% url 'services' %}">Services</a></li>
+                    <li><a href="{% url 'projects' %}">Projects</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Our Services</h4>
+                <ul>
+                    <li><a href="{% url 'services' %}#residential">Residential Construction</a></li>
+                    <li><a href="{% url 'services' %}#commercial">Commercial Construction</a></li>
+                    <li><a href="{% url 'services' %}#maintenance">Maintenance Services</a></li>
+                    <li><a href="{% url 'services' %}#interior">Interior Planning &amp; Designing</a></li>
+                    <li><a href="{% url 'services' %}#renovation">Renovation &amp; Remodeling</a></li>
+                    <li><a href="{% url 'services' %}#architectural">Architectural Plans &amp; Approvals</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col footer-contact">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li>
+                        <svg viewBox="0 0 24 24" class="ico">
+                            <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/>
+                            <circle cx="12" cy="10" r="2.6"/>
+                        </svg>
+                        <span>{{ company.address }}</span>
+                    </li>
+
+                    <li>
+                        <svg viewBox="0 0 24 24" class="ico">
+                            <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>
+                        </svg>
+                        <a href="tel:+911234567890">{{ company.phone }}</a>
+                    </li>
+
+                    <li>
+                        <svg viewBox="0 0 24 24" class="ico">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m3 7 9 6 9-6"/>
+                        </svg>
+                        <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- FLOATING AI CHATBOT -->
+    <div class="chatbot" id="chatbot">
+
+        <div class="chat-panel" id="chatPanel" hidden>
+
+            <!-- Chat Header -->
+            <div class="chat-head">
+                <span>BluePeak AI Assistant 🤖</span>
+                <button type="button" id="chatClose" aria-label="Close chat">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-body" id="chatBody" aria-live="polite">
+                <p class="bot">
+                    Hi! 👋 I'm the BluePeak AI assistant.
+                    Ask me anything about our construction services,
+                    projects or quotations, in English or தமிழ்.
+                </p>
+            </div>
+
+            <!-- Quick Questions -->
+            <div class="chat-actions">
+
+                <button type="button" data-q="What construction services do you offer?">
+                    Our services
+                </button>
+
+                <button type="button" data-q="Tell me about your projects.">
+                    View projects
+                </button>
+
+                <button type="button" data-q="How can I get a free consultation?">
+                    Free consultation
+                </button>
+
+                <button type="button" data-q="How can I contact your company?">
+                    Contact us
+                </button>
+
+            </div>
+
+            <!-- Chat Input Form -->
+            <form id="chatForm" class="chat-input">
+
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    id="chatInput"
+                    name="message"
+                    placeholder="Ask me anything... / கேளுங்கள்"
+                    maxlength="500"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="chatSend" aria-label="Send message">
+                    Send
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Floating Chat Button -->
+        <button class="chat-fab" id="chatFab" aria-label="Open chat assistant">
+            <img src="{% static 'images/chatbot.png' %}" alt="">
+        </button>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Django URL Configuration -->
+    <script>
+        window.BP_URLS = {
+            services: "{% url 'services' %}",
+            projects: "{% url 'projects' %}",
+            contact: "{% url 'contact' %}",
+            chatbot: "{% url 'chatbot_message' %}"
+        };
+
+        window.BP_OTP = {
+            send: "{% url 'otp_send' %}",
+            verify: "{% url 'otp_verify' %}"
+        };
+    </script>
+
+    <!-- Main JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

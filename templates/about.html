@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Us – BluePeak Infra &amp; Constructions{% endblock %}
+{% block content %}
+  <section class="page-hero page-hero--about" style="--ph-bg:url('{% static 'images/hero-inner.jpg' %}')">
+    <div class="page-hero-inner">
+      <h1>Building Landmarks. Delivering Excellence.</h1>
+      <p>At BluePeak Infra &amp; Constructions, every project reflects our commitment to quality, transparency, and timely delivery. Explore our completed and ongoing projects across residential and commercial sectors.</p>
+    </div>
+  </section>
+  <div class="about-stats">
+    {% for num, label in stats %}<div class="stat-card reveal"><strong>{{ num }}</strong><span>{{ label }}</span></div>{% endfor %}
+  </div>
+
+  <section class="story">
+    <div class="story-text reveal">
+      <h2>Our Story</h2>
+      <p>BluePeak Infra &amp; Constructions was founded with a clear mission — to bring transparency, quality, and reliability into the construction industry. What began as a small team of dedicated engineers and designers has grown into a trusted partner for residential and commercial projects, delivering structured planning, transparent pricing, and strict quality control at every stage. Over the years, we have successfully completed hundreds of projects, introduced advanced 3D design and VR walkthrough experiences, and built long-lasting relationships based on trust and performance. At BluePeak, we don't just construct buildings — we create strong foundations for dreams, businesses, and future generations.</p>
+    </div>
+    <div class="story-imgs reveal">
+      <img src="{% static 'images/story1.jpg' %}" alt="Construction professionals on site" class="s1">
+      <img src="{% static 'images/story2.jpg' %}" alt="Team meeting in a modern office" class="s2">
+    </div>
+  </section>
+
+  <section class="mv">
+    <div class="mv-card mv-mission reveal">
+      <img src="{% static 'images/icons/mission.png' %}" alt="">
+      <h3>Mission</h3>
+      <p>To deliver high-quality residential and commercial construction services with transparency, precision, and timely execution. We are committed to maintaining strict quality standards, fair pricing, and structured project management to ensure complete customer satisfaction at every stage.</p>
+    </div>
+    <div class="mv-card mv-vision reveal">
+      <span class="vision-icon"><img src="{% static 'images/icons/vision.jpg' %}" alt=""></span>
+      <h3>Vision</h3>
+      <p>To become a trusted and leading construction brand known for innovation, reliability, and excellence in engineering — building spaces that stand strong, inspire confidence, and create lasting value for generations.</p>
+    </div>
+  </section>
+
+  <section class="section values">
+    <h2 class="section-title reveal">Our Core Values</h2>
+    <div class="values-grid">
+      {% for icon, title, text in values %}
+        <article class="value-card reveal"><img src="{% static 'images/'|add:icon %}" alt=""><h3>{{ title }}</h3><p>{{ text }}</p></article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section team">
+    <h2 class="section-title reveal">Meet Our Team</h2>
+    <p class="section-sub reveal">Experienced professionals dedicated to your success</p>
+    <div class="team-grid">
+      {% for img, name, role in team %}
+        <div class="member reveal"><img src="{% static 'images/'|add:img %}" alt="{{ name }}" loading="lazy"><h3>{{ name }}</h3><p>{{ role }}</p></div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
+{% block cta %}
+  {% include "partials/cta_banner.html" with line1="Join Our Growing Family" text="Be part of a team that's building the future of construction" button="Book Free Consultation Today" badges=True %}
+{% endblock %}

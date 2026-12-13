@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Our Services – BluePeak Infra &amp; Constructions{% endblock %}
+{% block content %}
+  <section class="page-hero" style="--ph-bg:url('{% static 'images/hero-services.jpg' %}')">
+    <div class="page-hero-inner">
+      <h1>Building Excellence Across Every Project</h1>
+      <p>At BluePeak Infra &amp; Constructions, we provide end-to-end construction solutions — from planning and design to execution and handover. Our structured process, expert team, and strict quality standards ensure reliable and lasting results.</p>
+    </div>
+  </section>
+
+  <section class="svc-list">
+    {% for d in details %}
+      <article class="svc-row reveal {% if d.flip %}svc-flip{% endif %}" id="{{ d.slug }}">
+        <div class="svc-copy">
+          <h2>{{ d.title }}</h2>
+          <h3>{{ d.sub }}</h3>
+          <p>{{ d.desc }}</p>
+          <h4>What We Offer:</h4>
+          <ul class="dot-list">{% for o in d.offers %}<li>{{ o }}</li>{% endfor %}</ul>
+          <a href="{% url 'contact' %}#send-message" class="btn-pill"><span class="btn-pill__label">{{ d.cta }}</span><span class="btn-pill__arrow">&rsaquo;</span></a>
+        </div>
+        <div class="svc-img">
+          <img src="{% static 'images/'|add:d.img %}" alt="{{ d.title }}" loading="lazy">
+          <span class="frame"></span>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% endblock %}
+{% block cta %}
+  {% include "partials/cta_banner.html" with line1="Ready to Build with Confidence?" text="Partner with BluePeak Infra & Constructions and experience structured planning, quality execution, and timely delivery." button="Book Free Consultation Today" badges=True %}
+{% endblock %}

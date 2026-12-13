@@ -1,0 +1,10 @@
+{% load static %}
+<section class="cta-banner reveal" style="--cta-bg:url('{% static 'images/bg-building.jpg' %}')">
+  <div class="cta-inner">
+    <h2>{{ line1 }}{% if line2 %}<br><span class="gold">{{ line2 }}</span>{% endif %}</h2>
+    <p>{{ text }}</p>
+    <a href="{% url 'contact' %}#send-message" class="btn-pill btn-pill--lg"><span class="btn-pill__label">{{ button }}</span><span class="btn-pill__arrow">&rsaquo;</span></a>
+    {% if badges %}<ul class="cta-badges"><li>ISO Certified</li><li>Quality Assured</li><li>Trusted Partner</li></ul>{% endif %}
+  </div>
+  <svg class="cta-curve" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 Q720,140 1440,0 V100 H0 Z" fill="#2c3858"/></svg>
+</section>

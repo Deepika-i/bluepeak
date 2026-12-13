@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Our Projects – BluePeak Infra &amp; Constructions{% endblock %}
+{% block content %}
+  <section class="page-hero" style="--ph-bg:url('{% static 'images/hero-inner.jpg' %}')">
+    <div class="page-hero-inner">
+      <h1>Building Landmarks. Delivering Excellence.</h1>
+      <p>At BluePeak Infra &amp; Constructions, every project reflects our commitment to quality, transparency, and timely delivery. Explore our completed and ongoing projects across residential and commercial sectors.</p>
+    </div>
+  </section>
+
+  <section class="projects-section">
+    <div class="filters" role="tablist" aria-label="Filter projects">
+      <button class="filter active" data-filter="all" role="tab">All</button>
+      <button class="filter" data-filter="residential" role="tab">Residential</button>
+      <button class="filter" data-filter="commercial" role="tab">Commercial</button>
+      <button class="filter" data-filter="interior" role="tab">Interior</button>
+      <button class="filter" data-filter="renovation" role="tab">Renovation</button>
+    </div>
+    <div class="project-grid" id="projectGrid">
+      {% for p in projects %}
+        <article class="project-card" data-category="{{ p.category }}">
+          <div class="project-img"><img src="{% static 'images/'|add:p.image %}" alt="{{ p.title }}" loading="lazy"></div>
+          <h3>{{ p.title }}</h3>
+          <p class="meta">{{ p.city }} | {{ p.area_display }}</p>
+          <a href="{% url 'contact' %}#send-message" class="view-link">View Project <span aria-hidden="true">&rarr;</span></a>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="empty-state" id="emptyState" hidden>No projects in this category yet — check back soon.</p>
+  </section>
+{% endblock %}
+{% block cta %}
+  {% include "partials/cta_banner.html" with line1="Ready to Build with Confidence?" text="Partner with BluePeak Infra & Constructions and experience structured planning, quality execution, and timely delivery." button="Book Free Consultation Today" badges=True %}
+{% endblock %}

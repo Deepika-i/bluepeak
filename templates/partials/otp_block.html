@@ -1,0 +1,26 @@
+{# OTP verification: customer picks phone OR email. Param: with_email (adds an email box when the form has none) #}
+<div class="otp-block" data-otp>
+  <input type="hidden" name="verify_channel" value="phone">
+  <p class="otp-title">Verify with OTP <span>(choose one)</span></p>
+  <div class="otp-choice" role="radiogroup" aria-label="Verify using">
+    <label><input type="radio" name="otp_channel" value="phone" checked><span>Phone (SMS)</span></label>
+    <label><input type="radio" name="otp_channel" value="email"><span>Email</span></label>
+  </div>
+  {% if with_email %}
+  <div class="otp-email-field" hidden>
+    <input type="email" name="email" placeholder="Enter Email Address" maxlength="254" autocomplete="email">
+    <small class="err" data-err="email"></small>
+  </div>
+  {% endif %}
+  <div class="otp-actions">
+    <button type="button" class="otp-send">Send OTP</button>
+    <span class="otp-badge" hidden></span>
+  </div>
+  <div class="otp-entry" hidden>
+    <input type="text" class="otp-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit OTP" aria-label="Enter the 6-digit OTP">
+    <button type="button" class="otp-verify">Verify</button>
+    <button type="button" class="otp-resend" disabled>Resend OTP</button>
+  </div>
+  <p class="otp-status" data-otp-status aria-live="polite"></p>
+  <small class="err" data-err="otp"></small>
+</div>

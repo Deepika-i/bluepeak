@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}BluePeak Infra &amp; Constructions – Build Your Future with Confidence{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+  <section class="hero" style="--hero-bg:url('{% static 'images/hero-home.jpg' %}')">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1>Build Your Future with<br><span class="gold">Confidence</span></h1>
+        <p>Premium construction materials with guaranteed quality checks, price protection, and 24/7 project tracking.</p>
+      </div>
+      <form class="expert-form ajax-form" id="expertForm" action="{% url 'consultation' %}" method="post" novalidate>
+        {% csrf_token %}
+        <h2>Talk to Our Expert</h2>
+        <div class="field">
+          <label for="hero_name" class="sr-only">Name</label>
+          <input type="text" id="hero_name" name="name" placeholder="Name" maxlength="100" required>
+          <small class="err" data-err="name"></small>
+        </div>
+        {% include "partials/phone_field.html" with prefix="hero" hide_label=True %}
+        {% include "partials/form_fields.html" with prefix="hero" %}
+        {% include "partials/otp_block.html" with with_email=True %}
+        <div class="form-submit">
+          <button type="submit" class="btn-pill"><span class="btn-pill__label">Book Free Consultation</span><span class="btn-pill__arrow">&rsaquo;</span></button>
+        </div>
+        <p class="form-msg" data-msg></p>
+      </form>
+    </div>
+  </section>
+
+<!-- OUR SERVICES -->
+  <section class="section services-home">
+    <h2 class="section-title reveal">Our Services</h2>
+    <div class="service-grid">
+      {% for s in services %}
+        <article class="service-card reveal">
+          <a href="{% url 'services' %}#{{ s.slug }}" class="service-img" aria-label="{{ s.title }} – view details">
+            <img src="{% static 'images/'|add:s.img %}" alt="{{ s.title }}" loading="lazy">
+            <span class="br br-tl"></span><span class="br br-brr"></span><span class="frame"></span>
+            <span class="btn-pill btn-pill--soft view-details"><span class="btn-pill__label">View Details</span><span class="btn-pill__arrow">&rsaquo;</span></span>
+          </a>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+<!-- TRUSTED -->
+  <section class="trusted reveal">
+    <div class="trusted-inner">
+      <img src="{% static 'images/handshake.png' %}" alt="Handshake" class="trusted-icon">
+      <div>
+        <h2>Trusted by 500+ Happy Clients Across India</h2>
+        <p>From independent homes to large commercial projects, we have successfully delivered spaces that stand strong and inspire confidence.</p>
+      </div>
+    </div>
+  </section>
+
+<!-- WHY CHOOSE US -->
+  <section class="section why">
+    <h2 class="section-title reveal">Why Choose Us</h2>
+    <p class="section-sub reveal">Comprehensive solutions designed for modern construction projects</p>
+    <div class="why-grid">
+      {% for icon, title, text in why %}
+        <article class="why-card reveal">
+          <span class="why-icon">
+            {% if icon == 'shield' %}<svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+            {% elif icon == 'check' %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            {% elif icon == 'clock' %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            {% elif icon == 'card' %}<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h3"/></svg>
+            {% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>{% endif %}
+          </span>
+          <h3>{{ title }}</h3>
+          <p>{{ text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+<!-- VR -->
+  <section class="vr" style="--vr-bg:url('{% static 'images/bg-building.jpg' %}')">
+    <div class="vr-inner">
+      <div class="vr-text reveal">
+        <h2>Experience Your Project in Virtual Reality</h2>
+        <p>Walk through your construction project before it's built. Our VR technology lets you visualize every detail, make changes in real-time, and ensure everything meets your expectations.</p>
+        <ul>
+          <li>Immersive 3D visualization</li>
+          <li>Real-time modifications</li>
+          <li>Multi-user collaboration</li>
+          <li>Cost-saving insights</li>
+        </ul>
+        <a href="{% url 'contact' %}#send-message" class="btn-pill"><span class="btn-pill__label">Book Free Consultation</span><span class="btn-pill__arrow">&rsaquo;</span></a>
+      </div>
+      <div class="vr-visual">
+        <div class="vr-card"><img src="{% static 'images/vr-building.jpg' %}" alt="Modern apartment building rendered for VR walkthrough"></div>
+        <div class="glass glass-a"><span>Active Projects</span><strong>1,247</strong></div>
+        <div class="glass glass-b"><span>Satisfaction rate</span><strong>98%</strong></div>
+      </div>
+    </div>
+  </section>
+
+<!-- HOW IT WORKS -->
+  <section class="section how">
+    <h2 class="section-title reveal">How It Works</h2>
+    <p class="section-sub reveal">A streamlined process designed for efficiency and transparency</p>
+    <div class="timeline">
+      {% for st in steps %}
+        <div class="step reveal {% cycle 'step-img-left' 'step-text-left' %}">
+          <div class="step-media"><img src="{% static 'images/'|add:st.img %}" alt="{{ st.title }}" loading="lazy"></div>
+          <div class="step-num">{{ st.n }}</div>
+          <div class="step-copy"><h3>{{ st.title }}</h3><p>{{ st.text }}</p></div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+<!-- TESTIMONIALS -->
+  <section class="testimonials">
+    <h2 class="section-title reveal">What Our Clients Say</h2>
+    <p class="section-sub reveal">Trusted by industry leaders across the construction sector</p>
+    <div class="t-card" id="tCard">
+      {% for t in testimonials %}
+        <div class="t-slide{% if forloop.first %} active{% endif %}">
+          <span class="t-quote">&ldquo;</span>
+          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote>“{{ t.text }}”</blockquote>
+          <div class="t-person">
+            <img src="{% static 'images/'|add:t.avatar %}" alt="{{ t.name }}">
+            <div><strong>{{ t.name }}</strong><span>{{ t.role }}</span></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="t-controls">
+      <button type="button" class="t-arrow" id="tPrev" aria-label="Previous testimonial">&lsaquo;</button>
+      <div class="t-dots" id="tDots">{% for t in testimonials %}<button type="button" class="t-dot{% if forloop.first %} active{% endif %}" aria-label="Show testimonial {{ forloop.counter }}"></button>{% endfor %}</div>
+      <button type="button" class="t-arrow" id="tNext" aria-label="Next testimonial">&rsaquo;</button>
+    </div>
+    <div class="t-stats">
+      {% for num, label in stats %}<div><strong>{{ num }}</strong><span>{{ label }}</span></div>{% endfor %}
+    </div>
+  </section>
+
+<!-- BANKING PARTNERS -->
+  <section class="section banks">
+    <h2 class="section-title reveal">Our Banking Partners</h2>
+    <p class="section-sub reveal">Helping customers get easy access of home construction loans</p>
+    <div class="marquee">
+      <div class="marquee-track">
+        {% for r in "ab" %}{% for b in banks %}<div class="bank-card"><img src="{% static 'images/banks/'|add:b|add:'.png' %}" alt="{{ b|upper }} home loans" loading="lazy"></div>{% endfor %}{% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block cta %}
+  {% include "partials/cta_banner.html" with line1="Ready to Transform Your" line2="Construction Project?" text="Join hundreds of successful projects built with premium materials, expert guidance, and unmatched reliability. Get started in minutes with our streamlined process." button="Book Free Consultation" badges=True %}
+{% endblock %}

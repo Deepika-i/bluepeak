@@ -1,0 +1,9 @@
+<div class="field">
+  <label for="{{ prefix }}_phone"{% if hide_label %} class="sr-only"{% endif %}>Phone Number</label>
+  <div class="phone-wrap">
+    <svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.4" fill="#FF9933"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.6" width="24" height="5.4" fill="#138808"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width=".6"/></svg>
+    <span class="cc">+91-</span>
+    <input type="tel" id="{{ prefix }}_phone" name="phone" placeholder="Phone Number" inputmode="numeric" maxlength="14" required>
+  </div>
+  <small class="err" data-err="phone"></small>
+</div>

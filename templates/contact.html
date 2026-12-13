@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contact Us – BluePeak Infra &amp; Constructions{% endblock %}
+{% block content %}
+  <section class="page-hero" style="--ph-bg:url('{% static 'images/hero-inner.jpg' %}')">
+    <div class="page-hero-inner">
+      <h1>Let’s Build Something Great Together</h1>
+      <p>Have a project in mind? Get in touch with BluePeak Infra &amp; Constructions today. Our experts are ready to guide you from planning to completion.</p>
+    </div>
+  </section>
+
+  <section class="contact-wrap">
+    <div class="contact-info">
+      <h2 class="reveal">We’re here to <span class="gold">help,<br>anytime</span></h2>
+      <div class="info-grid">
+        <article class="info-card reveal"><span class="info-ico"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></span><div><h3>Office Address</h3><p>BluePeak Infra &amp; Constructions<br>Chennai, Tamil Nadu, India</p></div></article>
+        <article class="info-card reveal"><span class="info-ico"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><div><h3>Phone Number</h3><p><a href="tel:+911234567890">{{ company.phone }}</a></p></div></article>
+        <article class="info-card reveal"><span class="info-ico"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Email Address</h3><p><a href="mailto:{{ company.email }}">{{ company.email }}</a></p></div></article>
+        <article class="info-card reveal"><span class="info-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Business Hours</h3><p>Monday - Friday: 8:00 AM - 6:00 PM<br>Saturday: 9:00 AM-4:00 PM<br>Sunday: Closed</p></div></article>
+      </div>
+    </div>
+
+    <form class="message-form ajax-form" id="send-message" action="{% url 'contact_send' %}" method="post" novalidate>
+      {% csrf_token %}
+      <h2>Send Us a Message</h2>
+      <div class="form-grid">
+        <div class="field"><label for="c_name">Name</label><input type="text" id="c_name" name="name" placeholder="Name" maxlength="100" required><small class="err" data-err="name"></small></div>
+        <div class="field"><label for="c_email">Email Address</label><input type="email" id="c_email" name="email" placeholder="Enter Email Address" required><small class="err" data-err="email"></small></div>
+        {% include "partials/phone_field.html" with prefix="c" %}
+        <div class="field"><label for="c_project_type">Project Type</label><div class="select-wrap"><select id="c_project_type" name="project_type" required><option value="" selected disabled>Select type</option>{% for value, label in project_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div><small class="err" data-err="project_type"></small></div>
+        <div class="field"><label for="c_location">Location</label><div class="select-wrap"><select id="c_location" name="location">{% for value, label in locations %}<option value="{{ value }}"{% if value == 'Chennai' %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div>
+        <div class="field field-full"><label for="c_message">Message</label><textarea id="c_message" name="message" rows="4"></textarea><small class="err" data-err="message"></small></div>
+        <div class="field-full">{% include "partials/otp_block.html" %}</div>
+      </div>
+      <button type="submit" class="btn-pill"><span class="btn-pill__label">Send Message</span><span class="btn-pill__arrow">&rsaquo;</span></button>
+      <p class="form-msg" data-msg></p>
+    </form>
+  </section>
+
+  <section class="map-wrap reveal">
+    <div class="map-box">
+      <img src="{% static 'images/map.jpg' %}" alt="Map showing Chennai, Tamil Nadu, India">
+      <a class="map-expand" href="https://www.google.com/maps/search/?api=1&amp;query=Chennai%2C+Tamil+Nadu" target="_blank" rel="noopener" aria-label="Open larger map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>
+    </div>
+  </section>
+{% endblock %}
+{% block cta %}
+  {% include "partials/cta_banner.html" with line1="Ready to Start Your Construction Journey?" text="Book a free technical consultation and get a transparent cost estimate for your project." button="Book Free Consultation Today" badges=False %}
+{% endblock %}
